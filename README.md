@@ -10,6 +10,17 @@ Vlogger and web developer portfolio, built with the same stack as the site it ta
 
 Every page is prerendered as static HTML, so it's fast and cheap to host.
 
+## Download it
+
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com).
+
+```bash
+git clone https://github.com/oktoramadhan/okto-portfolio.git
+cd okto-portfolio
+```
+
+No Git? On the repo page click **Code → Download ZIP**, unzip it, and open the folder in a terminal.
+
 ## Run it
 
 ```bash
