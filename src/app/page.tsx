@@ -12,7 +12,8 @@ import ShortCover from '@/components/ShortCover';
 import { Player, Thumb } from '@/components/YouTube';
 import { site, project, type Video } from '@/lib/site';
 import { getVideos } from '@/lib/youtube';
-import { getPortfolioRepos, type Repo } from '@/lib/github';
+import { projectImage } from '@/lib/images';
+import { getPortfolioRepos, getProjectImage, type Repo } from '@/lib/github';
 
 const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', 'okto.jpg'));
 const yy = site.year.slice(2);
@@ -78,14 +79,26 @@ function VideoCard({ v }: { v: Video }) {
   );
 }
 
+function ShotImg({ src, alt }: { src: string; alt: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} loading="lazy" decoding="async" className="size-full object-cover object-top transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+  );
+}
+
 function RepoCard({ r }: { r: Repo }) {
+  const shot = projectImage(r.name) ?? r.image;
   return (
     <a href={r.url} target="_blank" rel="noopener" className={cardClass}>
-      <div className={`${mediaClass} bg-gradient-to-br from-[#2d2d2d] to-[#121212] p-6 text-center`}>
-        <span className="grid gap-2">
-          <span className="text-big font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-white">{r.name}</span>
-          {r.description && <span className="mx-auto max-w-[32ch] text-sm text-soft">{r.description}</span>}
-        </span>
+      <div className={`${mediaClass} bg-gradient-to-br from-[#2d2d2d] to-[#121212] ${shot ? '' : 'p-6 text-center'}`}>
+        {shot ? (
+          <ShotImg src={shot} alt={`${r.name} screenshot`} />
+        ) : (
+          <span className="grid gap-2">
+            <span className="text-big font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-white">{r.name}</span>
+            {r.description && <span className="mx-auto max-w-[32ch] text-sm text-soft">{r.description}</span>}
+          </span>
+        )}
       </div>
       <CardMeta icon={r.name.charAt(0).toUpperCase()} name={r.name} cat={`Code, ${r.year}`} tags={[r.language, ...r.topics]} />
     </a>
@@ -94,7 +107,8 @@ function RepoCard({ r }: { r: Repo }) {
 
 export default async function Home() {
   // Both refresh on their own: new uploads and new "portfolio" repos appear without any edit.
-  const [videos, repos] = await Promise.all([getVideos(), getPortfolioRepos()]);
+  const [videos, repos, remoteShot] = await Promise.all([getVideos(), getPortfolioRepos(), getProjectImage()]);
+  const mainShot = projectImage(project.name) ?? remoteShot;
   const latest = videos.find((v) => v.kind === 'video') ?? videos[0];
   const works = videos.filter((v) => v.id !== latest.id); // everything except the hero video
   const firstShort = videos.find((v) => v.kind === 'short');
@@ -135,7 +149,11 @@ export default async function Home() {
           <div className="grid gap-3 md:grid-cols-2">
             <Link href="/dev" className={cardClass}>
               <div className={`${mediaClass} bg-gradient-to-br from-[#2d2d2d] to-[#121212]`}>
-                <AppMock className="w-[78%] transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                {mainShot ? (
+                  <ShotImg src={mainShot} alt={`${project.name} screenshot`} />
+                ) : (
+                  <AppMock className="w-[78%] transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                )}
               </div>
               <CardMeta icon="J" name={project.name} cat={`App, ${site.year}`} tags={project.stack} />
             </Link>
@@ -195,7 +213,11 @@ export default async function Home() {
                     (firstShort ? <ShortCover id={firstShort.id} /> : <Thumb id={works[0]?.id ?? latest.id} className="size-full object-cover" />)}
                   {s.media === 'dev' && (
                     <div className="grid size-full place-items-center bg-gradient-to-br from-[#2d2d2d] to-[#121212]">
-                      <AppMock className="w-[78%] transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                      {mainShot ? (
+                        <ShotImg src={mainShot} alt={`${project.name} screenshot`} />
+                      ) : (
+                        <AppMock className="w-[78%] transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                      )}
                     </div>
                   )}
                 </Link>
