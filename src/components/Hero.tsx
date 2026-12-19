@@ -38,19 +38,44 @@ export default function Hero({ video }: { video: Video }) {
     const el = card.current;
     if (!area || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    // Measure once (and on resize), never inside the move handler: reading layout there forces a reflow per event.
+    let left = 0;
+    let width = 1;
+    let range = 0; // how far the card can travel from the centre, in px
+    const measure = () => {
+      const r = area.getBoundingClientRect();
+      left = r.left;
+      width = r.width || 1;
+      const smallWidth = Math.min(704, window.innerWidth * 0.86, window.innerHeight * 0.46 * 1.6);
+      range = (width - smallWidth) / 2;
+    };
+    measure();
+
+    // One style write per frame, however fast the mouse reports.
+    let raf = 0;
+    let target = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.setProperty('--x', `${target}px`);
+    };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return; // touch screens keep it centred
-      const r = area.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)); // -1 (left) to 1 (right)
-      const smallWidth = Math.min(704, window.innerWidth * 0.86, window.innerHeight * 0.46 * 1.6);
-      el.style.setProperty('--x', `${(nx * (r.width - smallWidth)) / 2}px`);
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - left) / width - 0.5) * 2)); // -1 (left) to 1 (right)
+      target = Math.round(nx * range);
+      if (!raf) raf = requestAnimationFrame(apply);
     };
-    const reset = () => el.style.setProperty('--x', '0px');
+    const reset = () => {
+      target = 0;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
 
-    window.addEventListener('pointermove', move);
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('resize', measure);
     document.documentElement.addEventListener('mouseleave', reset);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('resize', measure);
       document.documentElement.removeEventListener('mouseleave', reset);
     };
   }, []);
@@ -64,7 +89,7 @@ export default function Hero({ video }: { video: Video }) {
         {/* Card: size follows --p (small to full screen). The slide is a CSS transition so it always settles smoothly. */}
         <div
           ref={card}
-          className="absolute left-1/2 z-[5] overflow-hidden rounded-card bg-ink transition-transform duration-[800ms] ease-out-expo [--h0:calc(var(--w0)*0.625)] [--w0:min(44rem,86vw,calc(46svh*1.6))]"
+          className="absolute left-1/2 z-[5] overflow-hidden rounded-card bg-ink transition-transform duration-[450ms] ease-out-expo [--h0:calc(var(--w0)*0.625)] [--w0:min(44rem,86vw,calc(46svh*1.6))]"
           style={{
             top: 'calc((40% - var(--h0) / 2) + (5rem - 40% + var(--h0) / 2) * var(--p))',
             width: 'calc(var(--w0) + (100% - 2 * var(--gutter) - var(--w0)) * var(--p))',
