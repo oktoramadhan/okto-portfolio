@@ -1,7 +1,8 @@
-// A swimlane flowchart of one full trip through JalokDuitNow: the user, the JavaFX UI, the services,
-// the event bus and game, and the files on disk. Pure SVG drawn on the server, so it needs no JavaScript.
+// A swimlane flowchart of one full trip through an app: who acts, which layer handles it, and what is saved.
+// The lanes, boxes and arrows come from src/lib/caseStudies.ts. Pure SVG drawn on the server, no JavaScript needed.
+import type { FlowEdge as Edge, FlowNode as Node } from '@/lib/caseStudies';
 
-const lanes = ['User', 'UI (JavaFX)', 'Services', 'Event bus and game', 'Disk (JSON)'];
+
 const LANE_W = 200;
 const TOP = 56;
 const ROW_H = 104;
@@ -9,45 +10,11 @@ const W = 168;
 const H = 64;
 const DH = 84;
 
-type Kind = 'start' | 'step' | 'decision' | 'store';
-type Node = { id: string; lane: number; row: number; kind: Kind; title: string; lines: string[] };
-
-const nodes: Node[] = [
-  { id: 'tap', lane: 0, row: 1, kind: 'start', title: 'Taps “Add expense”', lines: ['fills in the form'] },
-  { id: 'valid', lane: 1, row: 2, kind: 'decision', title: 'Form valid?', lines: [] },
-  { id: 'err', lane: 0, row: 2, kind: 'step', title: 'Sees an error', lines: ['fixes it and retries'] },
-  { id: 'add', lane: 2, row: 3, kind: 'step', title: 'FinanceService', lines: ['stores the transaction'] },
-  { id: 'refresh', lane: 1, row: 4, kind: 'step', title: 'Views refresh', lines: ['listeners redraw the list'] },
-  { id: 'bus', lane: 3, row: 4, kind: 'step', title: 'GameEventBus', lines: ['TransactionAdded'] },
-  { id: 'save', lane: 4, row: 4, kind: 'store', title: 'AutoSaveService', lines: ['writes after 300 ms', '.tmp, move, .bak'] },
-  { id: 'game', lane: 3, row: 5, kind: 'step', title: 'GameService', lines: ['awards XP, streak'] },
-  { id: 'check', lane: 3, row: 6, kind: 'step', title: 'Quests and badges', lines: ['checks and unlocks'] },
-  { id: 'toast', lane: 1, row: 6, kind: 'step', title: 'GameToasts', lines: ['XP, level up, badge'] },
-  { id: 'done', lane: 0, row: 7, kind: 'start', title: 'Sees the result', lines: ['toast and new totals'] },
-];
-
-type Edge = { from: string; to: string; label?: string; dashed?: boolean; route?: 'v' | 'h' | 'hv' };
-const edges: Edge[] = [
-  { from: 'tap', to: 'valid', label: 'submit' },
-  { from: 'valid', to: 'err', label: 'no', route: 'h' },
-  { from: 'valid', to: 'add', label: 'yes' },
-  { from: 'add', to: 'refresh', label: 'notify' },
-  { from: 'add', to: 'bus', label: 'event' },
-  { from: 'add', to: 'save', label: 'save', dashed: true },
-  { from: 'bus', to: 'game' },
-  { from: 'game', to: 'check' },
-  { from: 'game', to: 'save', label: 'game.json', dashed: true, route: 'hv' },
-  { from: 'check', to: 'toast', label: 'events', route: 'h' },
-  { from: 'toast', to: 'done' },
-  { from: 'refresh', to: 'done', dashed: true },
-];
-
-const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
 const cx = (n: Node) => n.lane * LANE_W + LANE_W / 2;
 const cy = (n: Node) => TOP + (n.row - 1) * ROW_H + 50;
 const hh = (n: Node) => (n.kind === 'decision' ? DH : H) / 2;
 
-function path(e: Edge) {
+function path(e: Edge, byId: Record<string, Node>) {
   const a = byId[e.from];
   const b = byId[e.to];
   const ax = cx(a);
@@ -72,15 +39,17 @@ function path(e: Edge) {
   return { d, lx: bx + 8, ly: y2 - 8, anchor: 'start' as const };
 }
 
-export default function SystemFlow() {
-  const height = TOP + 7 * ROW_H;
+export default function SystemFlow({ lanes, nodes, edges, alt }: { lanes: string[]; nodes: Node[]; edges: Edge[]; alt: string }) {
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const height = TOP + Math.max(...nodes.map((n) => n.row)) * ROW_H;
+  const width = LANE_W * lanes.length;
   return (
     <figure className="overflow-hidden rounded-card bg-paper ring-1 ring-line">
       <div className="overflow-x-auto" data-lenis-prevent>
         <svg
-          viewBox={`0 0 ${LANE_W * 5} ${height}`}
+          viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label="System flow: the user submits an expense, the UI validates it, FinanceService stores it, the views refresh, AutoSaveService writes it to disk, and the event bus tells GameService, which awards XP, checks quests and badges, and shows toasts to the user."
+          aria-label={alt}
           className="block h-auto min-w-[56rem] w-full font-sans">
           <defs>
             <marker id="sf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -97,11 +66,11 @@ export default function SystemFlow() {
               </text>
             </g>
           ))}
-          <line x1={0} x2={LANE_W * 5} y1={TOP - 8} y2={TOP - 8} stroke="#d9d9d5" />
+          <line x1={0} x2={width} y1={TOP - 8} y2={TOP - 8} stroke="#d9d9d5" />
 
           {/* Arrows */}
           {edges.map((e) => {
-            const p = path(e);
+            const p = path(e, byId);
             return (
               <g key={`${e.from}-${e.to}`}>
                 <path d={p.d} fill="none" stroke="#8a8a86" strokeWidth={1.6} strokeDasharray={e.dashed ? '5 4' : undefined} markerEnd="url(#sf-arrow)" />

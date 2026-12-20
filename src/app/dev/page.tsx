@@ -5,6 +5,7 @@ import ProjectSection from '@/components/ProjectSection';
 import CaseStudy from '@/components/CaseStudy';
 import { project, devServices } from '@/lib/site';
 import { getProjects } from '@/lib/github';
+import { caseStudies } from '@/lib/caseStudies';
 import { projectImage } from '@/lib/images';
 
 export const metadata: Metadata = {
@@ -41,16 +42,20 @@ export default async function DevPage() {
       )}
 
       {projects.map((p) => {
-        const shot = (p.featured ? projectImage(project.name) : projectImage(p.name)) ?? p.image;
-        if (!p.featured) return <ProjectSection key={p.slug} p={p} shot={shot} />;
+        const shot = projectImage(p.name) ?? p.image;
+        const study = caseStudies[p.slug];
         return (
           <ProjectSection
             key={p.slug}
             p={p}
             shot={shot}
-            stack={project.stack}
-            summary={`${project.summary} Version ${p.release?.version || project.version} runs on ${project.platforms}. Designed, built and released by me under the MIT license.`}>
-            <CaseStudy />
+            stack={study?.tech.map((t) => t.name)}
+            summary={
+              p.featured
+                ? `${project.summary} Version ${p.release?.version || project.version} runs on ${project.platforms}. Designed, built and released by me under the MIT license.`
+                : undefined
+            }>
+            {study && <CaseStudy study={study} />}
           </ProjectSection>
         );
       })}

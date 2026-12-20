@@ -1,6 +1,6 @@
 import WordsReveal from './WordsReveal';
 import SystemFlow from './SystemFlow';
-import { caseStudy as c, project } from '@/lib/site';
+import type { CaseStudy as Study } from '@/lib/caseStudies';
 
 const rule = 'border-b border-line py-[clamp(2.5rem,6vw,4.5rem)]';
 
@@ -13,7 +13,7 @@ function Arrow({ className = '' }: { className?: string }) {
 }
 
 // The written case study: context, problem, challenges and solutions, logic flow, architecture, tech stack, takeaways.
-export default function CaseStudy() {
+export default function CaseStudy({ study: c }: { study: Study }) {
   return (
     <>
       <div className={`grid gap-10 ${rule} md:grid-cols-2`}>
@@ -50,17 +50,18 @@ export default function CaseStudy() {
         <p className="mb-8 max-w-[56ch] text-muted">
           One full trip through the app, {c.flow.title.toLowerCase()}: who talks to whom, what gets saved, and which events fire along the way.
         </p>
-        <SystemFlow />
-        <ol className="sr-only">
-          {c.flow.steps.map((st) => (
-            <li key={st.title}>
-              {st.title}: {st.text}
-            </li>
-          ))}
-        </ol>
+        <SystemFlow
+          lanes={c.flow.lanes}
+          nodes={c.flow.nodes}
+          edges={c.flow.edges}
+          alt={`System flow of ${c.flow.title.toLowerCase()}: ${c.flow.nodes.map((n) => n.title).join(', then ')}.`}
+        />
         <div className="mt-6 grid gap-3 text-[0.95rem] text-muted md:grid-cols-2">
-          <p className="rounded-xl border border-line p-4">{c.flow.startup}</p>
-          <p className="rounded-xl border border-line p-4">{c.flow.ship}</p>
+          {c.flow.notes.map((n) => (
+            <p key={n} className="rounded-xl border border-line p-4">
+              {n}
+            </p>
+          ))}
         </div>
       </div>
 
@@ -106,7 +107,7 @@ export default function CaseStudy() {
         <div>
           <h3 className="mb-6 text-mid">What it does</h3>
           <ul>
-            {project.features.map((f) => (
+            {c.features.map((f) => (
               <li key={f} className="relative border-b border-line py-3 pl-7 transition-colors duration-300 hover:border-signal hover:text-signal before:absolute before:left-0 before:top-[1.15rem] before:size-3 before:rounded-full before:bg-signal">
                 {f}
               </li>
