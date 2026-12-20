@@ -60,6 +60,15 @@ export default function Dock({ hasPhoto, videoId }: { hasPhoto: boolean; videoId
       ),
     },
     {
+      href: '/experience',
+      label: 'Experience',
+      thumb: (
+        <span className="grid size-full place-items-center bg-dark-2 text-[0.62rem] font-extrabold uppercase leading-tight text-signal">
+          <span className="text-center">Teaching<br />assistant</span>
+        </span>
+      ),
+    },
+    {
       href: '/collaboration',
       label: 'Collaboration',
       thumb: (
@@ -92,6 +101,7 @@ export default function Dock({ hasPhoto, videoId }: { hasPhoto: boolean; videoId
       {pathname !== '/' && !isOpen && (
         <Link
           href="/"
+          transitionTypes={['nav-home']}
           className="fixed bottom-[calc(var(--gutter)+3.2rem)] left-1/2 z-[79] flex w-[min(30rem,calc(100%-2*var(--gutter)-1.5rem))] -translate-x-1/2 items-center gap-3 rounded-t-card bg-dark-2 px-3 pb-6 pt-2.5 text-dim no-underline transition-colors duration-300 hover:bg-signal hover:text-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/okto-icon.jpg" alt="" className="size-8 rounded-md" />
@@ -99,7 +109,7 @@ export default function Dock({ hasPhoto, videoId }: { hasPhoto: boolean; videoId
         </Link>
       )}
 
-      <div className="fixed bottom-[var(--gutter)] left-1/2 z-[80] w-[min(32rem,calc(100%-2*var(--gutter)))] -translate-x-1/2 overflow-hidden rounded-card bg-ink text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)]">
+      <div style={{ viewTransitionName: 'site-dock' }} className="fixed bottom-[var(--gutter)] left-1/2 z-[80] w-[min(32rem,calc(100%-2*var(--gutter)))] -translate-x-1/2 overflow-hidden rounded-card bg-ink text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)]">
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div
@@ -120,6 +130,7 @@ export default function Dock({ hasPhoto, videoId }: { hasPhoto: boolean; videoId
                     <Link
                       ref={i === 0 ? firstRow : undefined}
                       href={row.href}
+                      transitionTypes={row.href === '/' ? ['nav-home'] : undefined}
                       onClick={() => setOpen(false)}
                       className="group/row flex items-center gap-5 rounded-2xl p-1.5 no-underline transition-colors duration-300 hover:bg-white/10 focus-visible:bg-white/10">
                       <span className="block size-[4.5rem] flex-none overflow-hidden rounded-2xl bg-[#f5f5f5]">{row.thumb}</span>
@@ -138,6 +149,7 @@ export default function Dock({ hasPhoto, videoId }: { hasPhoto: boolean; videoId
         <div className="flex items-center gap-3.5 p-1.5">
           <Link
             href="/"
+            transitionTypes={['nav-home']}
             aria-label="Home"
             className="grid size-[3.4rem] flex-none place-items-center overflow-hidden rounded-[10px] bg-signal text-xl font-extrabold tracking-[-0.04em] text-ink no-underline">
             {hasPhoto ? (

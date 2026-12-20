@@ -24,10 +24,16 @@ export default function SmoothScroll() {
     };
   }, []);
 
-  // New page: jump to the top and recalculate every scroll animation
+  // New page: jump to the top (or to the #section in the link) and recalculate every scroll animation
   useEffect(() => {
-    getLenis()?.scrollTo(0, { immediate: true });
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const target = hash ? document.getElementById(hash) : null;
+    if (target) getLenis()?.scrollTo(target, { immediate: true });
+    else getLenis()?.scrollTo(0, { immediate: true });
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      if (target) getLenis()?.scrollTo(target, { immediate: true }); // layout shifts after images load, so aim again
+    });
     return () => cancelAnimationFrame(id);
   }, [pathname]);
 

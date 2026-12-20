@@ -130,6 +130,107 @@ export const project = {
   ],
 };
 
+// The written case study shown on the Dev page for the featured project. Edit the text here.
+export const caseStudy = {
+  context:
+    'JalokDuitNow is a personal money tracker for the desktop, written in Java 21 and JavaFX for Windows and macOS. It is also a working showcase of object-oriented design: inheritance, polymorphism, generics, collections, file IO and multithreading all have a real job in it.',
+  problem:
+    'Most finance apps feel like homework. People log expenses for a week, then stop. A tracker is only useful if it is used, so the real problem is keeping the habit alive, not drawing charts.',
+  // Each challenge is paired with the solution that answered it.
+  challenges: [
+    {
+      challenge: 'People quit tracking after a week.',
+      solution: 'A game loop on top of the ledger: XP, levels, daily streaks with freeze tokens, badges and weekly quests that reward the act of logging.',
+    },
+    {
+      challenge: 'Money data is private.',
+      solution: 'Everything lives in JSON files on the user’s own computer. No account, no server. The only thing that leaves is a pre-filled WhatsApp message when they press share.',
+    },
+    {
+      challenge: 'One bad write or restore could wipe months of records.',
+      solution: 'Atomic saves (write a temp file, then move), a .bak copy of every file, a daily automatic backup, and restore with a preview and a safety backup first.',
+    },
+    {
+      challenge: 'Streaks and quests depend on the clock, which is hard to test.',
+      solution: 'One injected Clock for the whole app and a scheduler that takes its wait as a parameter, so tests run any day or midnight instantly.',
+    },
+    {
+      challenge: 'Non-developers need to install it on two systems.',
+      solution: 'jpackage builds a .msi and a .dmg, and GitHub Actions tests on Ubuntu, Windows and macOS, then attaches the installers to each release.',
+    },
+  ],
+  // What happens, step by step, when you log an expense.
+  flow: {
+    title: 'Logging an expense',
+    steps: [
+      { title: 'You add it', text: 'The form checks the amount, category and your custom columns.', code: 'TransactionActions' },
+      { title: 'Saved safely', text: 'The ledger stores it and an auto-save writes it to disk 300 ms later.', code: 'FinanceService, AutoSaveService' },
+      { title: 'Event published', text: 'A TransactionAdded event goes on the bus. The ledger knows nothing about the game.', code: 'GameEventBus' },
+      { title: 'Game reacts', text: 'XP is awarded, the streak updates, quests and badges are checked.', code: 'GameService' },
+      { title: 'You see it', text: 'XP, level-up, streak and badge events pop up as toasts.', code: 'GameToasts' },
+    ],
+    startup: 'On launch: read the theme, build the services, load data (columns and categories first, because transactions point at them), catch up the streak with the clock, then start the midnight scheduler, reminders and the daily backup.',
+    ship: 'Shipping: push a v tag, tests run on three systems, the .msi and .dmg are built, and both are attached to the GitHub release.',
+  },
+  // Top to bottom: each layer only depends on the ones below it.
+  layers: [
+    { name: 'UI', text: 'JavaFX views, dialogs, sidebar and toasts', code: 'MainApp, DashboardView, ReportView' },
+    { name: 'Services', text: 'The rules: ledger, game, categories, reminders, backups', code: 'FinanceService, GameService' },
+    { name: 'Domain', text: 'Plain objects with inheritance and polymorphism', code: 'Transaction, Quest, Achievement, Reminder' },
+    { name: 'Storage', text: 'JSON files, DTOs and safe file swapping', code: 'JsonRepository, FileSwapper' },
+  ],
+  sideNotes: [
+    { name: 'Event bus', text: 'A typed, synchronous bus connects the ledger to the game without either knowing the other.' },
+    { name: 'Threads', text: 'The JavaFX thread runs the logic. Daemon threads handle auto-save, the midnight scheduler, reminders and exports, and report back through Platform.runLater.' },
+    { name: 'Data folder', text: 'Everything is under ~/.jalokduitnow: JSON files, .bak copies and a backups folder.' },
+  ],
+  tech: [
+    { name: 'Java 21', role: 'Language' },
+    { name: 'JavaFX 21', role: 'Desktop UI' },
+    { name: 'Maven', role: 'Build and profiles' },
+    { name: 'Jackson', role: 'JSON storage' },
+    { name: 'Ikonli', role: 'Material icons' },
+    { name: 'JUnit 5', role: 'Tests' },
+    { name: 'jpackage', role: '.msi and .dmg installers' },
+    { name: 'GitHub Actions', role: 'CI on 3 systems and releases' },
+  ],
+  takeaways: [
+    { title: 'Design around the habit', text: 'Rewarding the act of logging matters more than any chart.' },
+    { title: 'Decouple with events', text: 'Because the ledger only publishes events, new badges and quests never touched finance code.' },
+    { title: 'Treat data as precious', text: 'Atomic writes, backups and previews before anything destructive cost more thought than the features.' },
+    { title: 'Inject time', text: 'Passing the clock in made streaks and midnight rollovers easy to test.' },
+    { title: 'Shipping is part of the product', text: 'Installers and automated builds took as much care as the code.' },
+  ],
+};
+
+// Work and teaching experience, newest first. Shown on the Experience page.
+export const experience = [
+  {
+    role: 'Teaching Assistant, Programming Concepts',
+    org: 'Department of Informatics, Universitas Sebelas Maret Surakarta',
+    place: 'Central Java',
+    period: 'Sep. 2026 to present',
+    summary:
+      'I help run the lab side of Programming Concepts, a first C programming course, working with students directly every week.',
+    stats: [
+      { value: '2', label: 'lab classes' },
+      { value: '73', label: 'students supported' },
+    ],
+    points: [
+      'Assist in teaching 2 lab classes of the Programming Concepts course, supporting 73 students.',
+      'Guide students through C programming exercises and help them debug their code.',
+      'Grade assignments, prepare lab materials, and administer practical exams.',
+    ],
+    skills: ['C programming', 'Debugging', 'Teaching', 'Grading', 'Lab preparation', 'Practical exams'],
+    certificate: {
+      image: '/experience/sertifikat-asisten-konsep-pemrograman.jpg',
+      pdf: '/experience/sertifikat-asisten-konsep-pemrograman.pdf',
+      title: 'Teaching assistant certificate',
+      text: 'Issued by the Head of Lab FATISDA, Faculty of Information Technology and Data Science, under Dean’s Decree No. 1249/UN27.12/TA.00.00/2026, for the 2026/2027 odd semester. Signed electronically with a BSrE certificate; the QR code on it verifies the document.',
+    },
+  },
+];
+
 export const devServices = [
   { name: 'Landing pages', text: 'A fast one-page site for a product, event or campaign.' },
   { name: 'Creator and personal sites', text: 'Portfolios like this one, built to turn visitors into contacts.' },

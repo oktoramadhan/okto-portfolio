@@ -13,7 +13,7 @@ import { Player, Thumb } from '@/components/YouTube';
 import { site, project, type Video } from '@/lib/site';
 import { getVideos } from '@/lib/youtube';
 import { projectImage } from '@/lib/images';
-import { getPortfolioRepos, getProjectImage, type Repo } from '@/lib/github';
+import { getPortfolioRepos, getProjectImage, slugOf, type Repo } from '@/lib/github';
 
 const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', 'okto.jpg'));
 const yy = site.year.slice(2);
@@ -89,7 +89,7 @@ function ShotImg({ src, alt }: { src: string; alt: string }) {
 function RepoCard({ r }: { r: Repo }) {
   const shot = projectImage(r.name) ?? r.image;
   return (
-    <a href={r.url} target="_blank" rel="noopener" className={cardClass}>
+    <Link href={`/dev#${slugOf(r.name)}`} className={cardClass}>
       <div className={`${mediaClass} bg-gradient-to-br from-[#2d2d2d] to-[#121212] ${shot ? '' : 'p-6 text-center'}`}>
         {shot ? (
           <ShotImg src={shot} alt={`${r.name} screenshot`} />
@@ -101,7 +101,7 @@ function RepoCard({ r }: { r: Repo }) {
         )}
       </div>
       <CardMeta icon={r.name.charAt(0).toUpperCase()} name={r.name} cat={`Code, ${r.year}`} tags={[r.language, ...r.topics]} />
-    </a>
+    </Link>
   );
 }
 
@@ -147,7 +147,7 @@ export default async function Home() {
         </div>
         <div className="rounded-[18px] bg-tile p-3">
           <div className="grid gap-3 md:grid-cols-2">
-            <Link href="/dev" className={cardClass}>
+            <Link href={`/dev#${slugOf(project.name)}`} className={cardClass}>
               <div className={`${mediaClass} bg-gradient-to-br from-[#2d2d2d] to-[#121212]`}>
                 {mainShot ? (
                   <ShotImg src={mainShot} alt={`${project.name} screenshot`} />

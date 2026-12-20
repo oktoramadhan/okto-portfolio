@@ -9,14 +9,14 @@ export default function TopBar() {
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
+    <header style={{ viewTransitionName: 'site-topbar' }} className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[5.25rem] bg-paper/90 backdrop-blur-md [mask-image:linear-gradient(#000_62%,transparent)]"
       />
       <div className="relative flex items-start justify-between gap-4 p-[var(--gutter)]">
         <div className="pointer-events-auto grid max-w-[52rem] flex-1 grid-cols-1 gap-4 md:grid-cols-3">
-          <Link href="/" className="flex flex-col text-[0.9rem] leading-snug no-underline">
+          <Link href="/" transitionTypes={['nav-home']} className="flex flex-col text-[0.9rem] leading-snug no-underline">
             <strong className="font-bold">{site.name}</strong>
             <span className="text-muted">Based in {site.location}</span>
           </Link>
